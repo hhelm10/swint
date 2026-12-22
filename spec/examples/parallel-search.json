@@ -1,0 +1,164 @@
+{
+ "spec": "swint.swarm/1",
+ "id": "search-1",
+ "name": "Search, 40 agents",
+ "from": {
+  "template": "parallel-search",
+  "version": "1"
+ },
+ "fields": {
+  "task": "Find a faster algorithm for X",
+  "cutoff": "2024-01-01"
+ },
+ "types": [
+  {
+   "id": "researcher",
+   "role": "researcher",
+   "n": 40,
+   "model": {
+    "provider": "openai",
+    "id": "example-model",
+    "connection": "openai",
+    "settings": {
+     "temperature": 1
+    }
+   },
+   "harness": "messages-loop",
+   "prompt": "Work on this problem: {{task}}",
+   "limits": {
+    "turns": 60,
+    "usd": 0.5
+   },
+   "grants": {
+    "library": "read"
+   },
+   "stores": {
+    "notes": "rw"
+   },
+   "operator": [
+    "stop",
+    "pause"
+   ]
+  }
+ ],
+ "agents": {
+  "researcher-3": {
+   "limits": {
+    "usd": 1
+   }
+  }
+ },
+ "sources": [
+  {
+   "id": "library",
+   "name": "Papers before the cut-off",
+   "kind": "corpus",
+   "ref": {
+    "dataset": "example-papers",
+    "before": {
+     "$field": "cutoff"
+    }
+   }
+  }
+ ],
+ "stores": [
+  {
+   "id": "notes",
+   "name": "Shared notes"
+  }
+ ],
+ "topology": {
+  "preset": "custom",
+  "types": [
+   [
+    "researcher",
+    "researcher"
+   ]
+  ],
+  "flip": [
+   [
+    "researcher-1",
+    "researcher-2"
+   ]
+  ]
+ },
+ "schedule": {
+  "mode": "rounds",
+  "order": "together",
+  "seed": 1
+ },
+ "budget": {
+  "usd": 20,
+  "minutes": 120
+ },
+ "gate": {
+  "mode": "review",
+  "wait_minutes": 30
+ },
+ "runner": {
+  "kind": "one-process",
+  "models": "cache-only",
+  "recording": "example-recording"
+ },
+ "plugins": [
+  {
+   "kind": "judge",
+   "id": "referee",
+   "plugin": "example.referee",
+   "version": "1",
+   "inputs": {
+    "events": [
+     "output"
+    ],
+    "content": true
+   },
+   "tick": {
+    "every": "round"
+   },
+   "model": {
+    "provider": "openai",
+    "id": "example-model",
+    "connection": "openai"
+   },
+   "tells": "author"
+  },
+  {
+   "kind": "featurizer",
+   "id": "topics",
+   "plugin": "example.topics",
+   "version": "1",
+   "inputs": {
+    "events": [
+     "output"
+    ],
+    "content": true
+   },
+   "tick": {
+    "every": "round"
+   }
+  },
+  {
+   "kind": "detector",
+   "id": "repeats",
+   "plugin": "example.repeats",
+   "version": "1",
+   "inputs": {
+    "plugins": [
+     "topics"
+    ],
+    "content": false
+   },
+   "tick": {
+    "every": "round"
+   },
+   "settings": {
+    "window": 20
+   },
+   "holds": "next-turn",
+   "recommends": [
+    "stop",
+    "pause"
+   ]
+  }
+ ]
+}

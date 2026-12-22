@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "swint"
+version = "0.1.0"
+description = "Monitoring and intervention for agents and swarms"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "The MARC" }]
+requires-python = ">=3.9"
+keywords = ["agents", "monitoring", "observability", "llm", "claude"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+]
+dependencies = ["cryptography>=48"]                        # checks signed commands, for -w, -x and the runner
+
+[project.optional-dependencies]
+control = []                                               # it brought cryptography before that came with every install
+dev = ["pytest>=8", "ruff==0.17.8"]
+
+[project.urls]
+Repository = "https://github.com/hhelm10/swint"
+Documentation = "https://github.com/hhelm10/swint/tree/main/docs"
+Issues = "https://github.com/hhelm10/swint/issues"
+
+[project.scripts]
+swint = "swint.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["swint"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["swint"]

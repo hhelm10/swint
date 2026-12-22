@@ -1,0 +1,13 @@
+{
+  "id": "swint",
+  "name": "swint",
+  "description": "Writes what the assistant does to a local folder, for swint watch. Never text, names or ids.",
+  "activation": { "onStartup": true },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "folder": { "type": "string", "description": "Where to write. The same as SWINT_STATE/openclaw of swint watch." }
+    }
+  }
+}

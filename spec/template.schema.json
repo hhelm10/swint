@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "swint swarm template, version 1 (draft)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "template",
+  "id",
+  "version",
+  "name",
+  "fields",
+  "swarm"
+ ],
+ "properties": {
+  "template": {
+   "const": "swint.template/1"
+  },
+  "id": {
+   "$ref": "#/$defs/id"
+  },
+  "version": {
+   "$ref": "#/$defs/line"
+  },
+  "name": {
+   "$ref": "#/$defs/line"
+  },
+  "about": {
+   "type": "string",
+   "maxLength": 2000
+  },
+  "fields": {
+   "type": "object",
+   "required": [
+    "type",
+    "properties"
+   ],
+   "properties": {
+    "type": {
+     "const": "object"
+    }
+   },
+   "description": "A JSON Schema of type object for the values it asks for: what only this kind of swarm has."
+  },
+  "swarm": {
+   "type": "object",
+   "properties": {
+    "spec": false,
+    "id": false,
+    "name": false,
+    "from": false
+   },
+   "required": [
+    "types",
+    "topology",
+    "schedule",
+    "gate",
+    "runner"
+   ],
+   "description": "A swarm without spec, id, name and from. It must be valid once those and the fields are filled in."
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+   "maxLength": 64,
+   "description": "Names something in this spec or in the catalogue. Never a secret."
+  },
+  "line": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+  }
+ }
+}

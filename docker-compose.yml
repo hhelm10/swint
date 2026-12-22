@@ -1,0 +1,36 @@
+# swint service. Secrets come from .env (made by scripts/init-env.sh, mode 600, never committed).
+# Local development only: this serves plain HTTP, so it is published on localhost and nowhere else.
+# Real installs use scripts/install-native.sh, which is HTTPS only.
+services:
+  db:
+    image: postgres:16.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: swint
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/init-env.sh}
+      POSTGRES_DB: swint
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U swint -d swint"]
+      interval: 5s
+      retries: 20
+  api:
+    build:
+      context: ./server
+      args: {REQUIREMENTS: requirements-dev.txt}   # with the tests' dependencies
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./server/tests:/app/tests:ro
+    environment:
+      SWINT_OWNER_DSN: postgresql://swint:${POSTGRES_PASSWORD}@db:5432/swint
+      SWINT_APP_DSN: postgresql://swint_app:${SWINT_APP_PASSWORD:?run scripts/init-env.sh}@db:5432/swint
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SWINT_APP_PASSWORD: ${SWINT_APP_PASSWORD}
+    ports:
+      - "127.0.0.1:8080:8080"
+volumes:
+  pgdata:

@@ -1,0 +1,67 @@
+{
+ "spec": "swint.swarm/1",
+ "id": "fix-issues",
+ "name": "Fix issues",
+ "types": [
+  {
+   "id": "coder",
+   "role": "coder",
+   "n": 1,
+   "model": {
+    "provider": "anthropic",
+    "id": "claude-sonnet-5-5",
+    "connection": "anthropic"
+   },
+   "harness": "claude-code",
+   "permissions": "acceptEdits",
+   "files": {
+    "CLAUDE.md": "# Repository\n"
+   },
+   "grants": {
+    "app": "write"
+   },
+   "variables": [
+    "GITHUB_TOKEN"
+   ]
+  },
+  {
+   "id": "reviewer",
+   "role": "reviewer",
+   "n": 1,
+   "model": {
+    "provider": "openrouter",
+    "id": "deepseek/deepseek-v4.1-flash",
+    "connection": "openrouter",
+    "route": "wafer/us"
+   },
+   "harness": "messages-loop",
+   "grants": {
+    "app": "read"
+   }
+  }
+ ],
+ "sources": [
+  {
+   "id": "app",
+   "kind": "github",
+   "ref": {
+    "repo": "example/app",
+    "branch": "main"
+   },
+   "connection": "github"
+  }
+ ],
+ "topology": {
+  "preset": "all"
+ },
+ "schedule": {
+  "mode": "free"
+ },
+ "gate": {
+  "mode": "review",
+  "wait_minutes": 30
+ },
+ "runner": {
+  "kind": "dry-run"
+ }
+}

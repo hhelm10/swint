@@ -1,0 +1,52 @@
+# Runs only when started by hand: gh workflow run tests.yml --ref BRANCH. Day to day, the tests that a change touches run on the machine of whoever makes it.
+# One job, because GitHub rounds each job up to a minute. Pull requests from forks need a trigger here once the repository is public.
+# Uses no secrets, and its token can only read the code.
+name: tests
+on: workflow_dispatch
+permissions: {}
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: throwaway
+        ports: ["127.0.0.1:5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    env:                                                     # not secrets: this database lives for one job
+      SWINT_APP_PASSWORD: throwaway-app
+      SWINT_OWNER_DSN: postgresql://swint:throwaway-owner@127.0.0.1:5432/swint
+      SWINT_APP_DSN: postgresql://swint_app:throwaway-app@127.0.0.1:5432/swint
+      SWINT_TEST_SUPERUSER_DSN: postgresql://postgres:throwaway@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.9"                              # the oldest the client supports
+      - run: python -m pip install -q ./client pytest && cd client && python -m pytest -q -rs tests
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: always()
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -q ./client -r server/requirements.txt -r spec/requirements-dev.txt pytest==8.3.4 httpx==0.28.1
+        if: always()
+      - run: python -m pytest -q -rs tests
+        if: always()
+        working-directory: client
+      - run: python -m pytest -q -rs spec
+        if: always()
+      - run: SWINT_SUPERUSER_DSN=$SWINT_TEST_SUPERUSER_DSN python -m swint_server.bootstrap && python -m pytest -q -rs tests
+        if: always()
+        working-directory: server
+      - run: npm test                                        # with the Node of the machine
+        if: always()
+        working-directory: plugins/openclaw

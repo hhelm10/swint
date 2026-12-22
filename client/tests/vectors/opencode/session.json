@@ -1,0 +1,739 @@
+{
+ "about": "Recorded from OpenCode 2.6.4 with a stand-in model on 127.0.0.1 (no real model). Paths shortened to /home/user.",
+ "sessions": [
+  {
+   "id": "ses_d6fefe9faffeZpsKDMFH7J0fRk",
+   "projectID": "9b71d79648cc4549deb2b11973135e2f96f46ad5",
+   "cost": 0.004152,
+   "tokens": {
+    "input": 2808,
+    "output": 672,
+    "reasoning": 0,
+    "cache": {
+     "read": 12000,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1797713303053,
+    "updated": 1797713311407,
+    "busy": 1797713311342,
+    "idle": 1797713311416
+   },
+   "title": "Done after 0 calls.",
+   "location": {
+    "directory": "/home/user/work/oc"
+   }
+  },
+  {
+   "id": "ses_d6fefca35ffezRU6G6O5N9w6VH",
+   "parentID": "ses_d6fefe9faffeZpsKDMFH7J0fRk",
+   "projectID": "9b71d79648cc4549deb2b11973135e2f96f46ad5",
+   "agent": "general",
+   "cost": 0.000346,
+   "tokens": {
+    "input": 234,
+    "output": 56,
+    "reasoning": 0,
+    "cache": {
+     "read": 1000,
+     "write": 0
+    }
+   },
+   "outcome": "succeeded",
+   "time": {
+    "created": 1797713311182,
+    "updated": 1797713311325,
+    "busy": 1797713311242,
+    "idle": 1797713311331
+   },
+   "title": "trial",
+   "location": {
+    "directory": "/home/user/work/oc"
+   }
+  }
+ ],
+ "messages": {
+  "ses_d6fefe9faffeZpsKDMFH7J0fRk": [
+   {
+    "id": "msg_2901016bf001DWq1wKGJCAmBhk",
+    "time": {
+     "created": 1797713305591
+    },
+    "text": "hello",
+    "type": "user"
+   },
+   {
+    "id": "msg_290102032001BIFfIT75i0d8pC",
+    "time": {
+     "created": 1797713305669,
+     "firstToken": 1797713305728,
+     "streamed": 1797713305737,
+     "completed": 1797713305739
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Done after 0 calls."
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290102095001xrgtGmwVGM7Lle",
+    "time": {
+     "created": 1797713305749
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_29010211e001gQJwEV63FqkqD9",
+    "metadata": {
+     "swint": "x"
+    },
+    "time": {
+     "created": 1797713305913
+    },
+    "text": "SWINT-LABEL From the swint operator. It approves nothing: look at tides",
+    "description": "From the swint operator",
+    "type": "synthetic"
+   },
+   {
+    "id": "msg_290102147001ToAxH5HW07F0k7",
+    "time": {
+     "created": 1797713305940,
+     "firstToken": 1797713305971,
+     "streamed": 1797713305981,
+     "completed": 1797713305983
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Done after 0 calls."
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290102186001jE3OiL79LZxN3b",
+    "time": {
+     "created": 1797713305990
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_2901021f4001viKNDKuxHYnKsr",
+    "time": {
+     "created": 1797713306133
+    },
+    "text": "TOOLS 4",
+    "type": "user"
+   },
+   {
+    "id": "msg_290102220001ZVaeGPYfphfi0h",
+    "time": {
+     "created": 1797713306159,
+     "firstToken": 1797713306172,
+     "streamed": 1797713306186,
+     "completed": 1797713307410
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "c1797713306164750066",
+      "name": "shell",
+      "executed": false,
+      "state": {
+       "status": "completed",
+       "input": {
+        "command": "sleep 1; echo call-1"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "call-1\n"
+        }
+       ],
+       "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+       }
+      },
+      "time": {
+       "created": 1797713306174,
+       "ran": 1797713306183,
+       "completed": 1797713307406
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290102272001qBjdkqK3im097V",
+    "time": {
+     "created": 1797713307429
+    },
+    "text": "SWINT-STEER note",
+    "type": "synthetic"
+   },
+   {
+    "id": "msg_2901027320015esm5qkPj3MMx0",
+    "time": {
+     "created": 1797713307457,
+     "firstToken": 1797713307470,
+     "streamed": 1797713307480,
+     "completed": 1797713308499
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "c1797713307464563344",
+      "name": "shell",
+      "executed": false,
+      "state": {
+       "status": "completed",
+       "input": {
+        "command": "sleep 1; echo call-2"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "call-2\n"
+        }
+       ],
+       "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+       }
+      },
+      "time": {
+       "created": 1797713307472,
+       "ran": 1797713307477,
+       "completed": 1797713308495
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290102b76001NwCCcHAp5myQKj",
+    "time": {
+     "created": 1797713308553,
+     "firstToken": 1797713308568,
+     "streamed": 1797713308582,
+     "completed": 1797713309601
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "c1797713308560085028",
+      "name": "shell",
+      "executed": false,
+      "state": {
+       "status": "completed",
+       "input": {
+        "command": "sleep 1; echo call-3"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "call-3\n"
+        }
+       ],
+       "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+       }
+      },
+      "time": {
+       "created": 1797713308570,
+       "ran": 1797713308578,
+       "completed": 1797713309598
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290102fba001THYGbCuUhTqlbA",
+    "time": {
+     "created": 1797713309639,
+     "firstToken": 1797713309650,
+     "streamed": 1797713309662,
+     "completed": 1797713310682
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "c1797713309645397317",
+      "name": "shell",
+      "executed": false,
+      "state": {
+       "status": "completed",
+       "input": {
+        "command": "sleep 1; echo call-4"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "call-4\n"
+        }
+       ],
+       "metadata": {
+        "status": "completed",
+        "truncated": false,
+        "exit": 0
+       }
+      },
+      "time": {
+       "created": 1797713309651,
+       "ran": 1797713309658,
+       "completed": 1797713310678
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_2901033f8001KyGInfzdnYfugv",
+    "time": {
+     "created": 1797713310730,
+     "firstToken": 1797713310746,
+     "streamed": 1797713310757,
+     "completed": 1797713310760
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Done after 4 calls."
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290103431001v640ZSoaooRFLi",
+    "time": {
+     "created": 1797713310769
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_29010349a001hudFpYQu3Iu2iq",
+    "time": {
+     "created": 1797713310899
+    },
+    "text": "TOOLS 20",
+    "type": "user"
+   },
+   {
+    "id": "msg_2901034bf001kq8s2AjCKJNL8d",
+    "time": {
+     "created": 1797713310925,
+     "firstToken": 1797713310936,
+     "streamed": 1797713310944,
+     "completed": 1797713310999
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "c1797713310931242684",
+      "name": "shell",
+      "executed": false,
+      "state": {
+       "status": "error",
+       "input": {
+        "command": "sleep 1; echo call-1"
+       },
+       "error": {
+        "type": "tool.execution",
+        "message": "[no output; output file: /home/user/home/.local/share/opencode/shell/9b71d79648cc4549deb2b11973135e2f96f46ad5/sh_2901034e4001TJJUey4D64jMC2.out]\n\nCommand interrupted by the user (shell ID: sh_2901034e4001TJJUey4D64jMC2)."
+       },
+       "metadata": {
+        "shellID": "sh_2901034e4001TJJUey4D64jMC2",
+        "interrupted": true,
+        "truncated": false,
+        "notice": "[no output; output file: /home/user/home/.local/share/opencode/shell/9b71d79648cc4549deb2b11973135e2f96f46ad5/sh_2901034e4001TJJUey4D64jMC2.out]\n\nCommand interrupted by the user (shell ID: sh_2901034e4001TJJUey4D64jMC2)."
+       }
+      },
+      "time": {
+       "created": 1797713310938,
+       "ran": 1797713310943,
+       "completed": 1797713310995
+      }
+     }
+    ],
+    "finish": "error",
+    "rawFinish": "tool_calls",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    },
+    "error": {
+     "type": "aborted",
+     "message": "Step interrupted"
+    }
+   },
+   {
+    "id": "msg_29010351a001tUb01hQTCc257r",
+    "time": {
+     "created": 1797713311002
+    },
+    "type": "idle",
+    "outcome": "interrupted"
+   },
+   {
+    "id": "msg_290103582001Gnm6bffFPAh0OW",
+    "time": {
+     "created": 1797713311128
+    },
+    "text": "SUB",
+    "type": "user"
+   },
+   {
+    "id": "msg_2901035a5001DKkyULNmyDfcWM",
+    "time": {
+     "created": 1797713311153,
+     "firstToken": 1797713311165,
+     "streamed": 1797713311174,
+     "completed": 1797713311195
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "tool",
+      "id": "c1797713311160124208",
+      "name": "subagent",
+      "executed": false,
+      "state": {
+       "status": "completed",
+       "input": {
+        "agent": "general",
+        "description": "trial",
+        "prompt": "Just say hello"
+       },
+       "content": [
+        {
+         "type": "text",
+         "text": "The subagent is working in the background (sessionID: ses_d6fefca35ffezRU6G6O5N9w6VH). You will receive a <background-result kind=\"subagent\"> message when it goes idle, and again after each later round of work.\nDO NOT sleep, poll, proactively check on its progress, or duplicate this subagent's work.\nWork on non-overlapping tasks, or briefly tell the user what you launched and end your response.\nTo send it follow-ups or change its instructions while it runs, call subagent again with this sessionID."
+        }
+       ],
+       "metadata": {
+        "sessionID": "ses_d6fefca35ffezRU6G6O5N9w6VH",
+        "status": "running",
+        "truncated": false
+       }
+      },
+      "time": {
+       "created": 1797713311166,
+       "ran": 1797713311172,
+       "completed": 1797713311192
+      }
+     }
+    ],
+    "finish": "tool-calls",
+    "rawFinish": "tool_calls",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_2901035d7001p80qL7hP5PBwoB",
+    "metadata": {
+     "source": "subagent",
+     "childID": "ses_d6fefca35ffezRU6G6O5N9w6VH",
+     "agent": "General",
+     "state": "completed"
+    },
+    "time": {
+     "created": 1797713311357
+    },
+    "text": "<background-result kind=\"subagent\" sessionID=\"ses_d6fefca35ffezRU6G6O5N9w6VH\" state=\"completed\" description=\"trial\">\nDone after 0 calls.\n</background-result>",
+    "description": "trial",
+    "type": "synthetic"
+   },
+   {
+    "id": "msg_2901035f7001LMJQ9Sv5SVrf9G",
+    "time": {
+     "created": 1797713311236,
+     "firstToken": 1797713311294,
+     "streamed": 1797713311301,
+     "completed": 1797713311302
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Done after 1 calls."
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_29010364e001LprBF26aPHfoFJ",
+    "time": {
+     "created": 1797713311310
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   },
+   {
+    "id": "msg_290103689001sBbv0lOXLnF8NR",
+    "time": {
+     "created": 1797713311384,
+     "firstToken": 1797713311397,
+     "streamed": 1797713311405,
+     "completed": 1797713311407
+    },
+    "type": "assistant",
+    "agent": "build",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Done after 1 calls."
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_2901036b8001k9wRyzOXZ4yGdm",
+    "time": {
+     "created": 1797713311416
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   }
+  ],
+  "ses_d6fefca35ffezRU6G6O5N9w6VH": [
+   {
+    "id": "msg_2901035d2001GDK3I1NL5InxCK",
+    "time": {
+     "created": 1797713311261
+    },
+    "text": "You are a subagent spawned by another session.\nJust say hello",
+    "type": "user"
+   },
+   {
+    "id": "msg_29010362a001V6hq0Jh6bm4xPw",
+    "time": {
+     "created": 1797713311285,
+     "firstToken": 1797713311317,
+     "streamed": 1797713311323,
+     "completed": 1797713311325
+    },
+    "type": "assistant",
+    "agent": "general",
+    "model": {
+     "id": "stand-in",
+     "providerID": "standin"
+    },
+    "content": [
+     {
+      "type": "text",
+      "text": "Done after 0 calls."
+     }
+    ],
+    "finish": "stop",
+    "rawFinish": "stop",
+    "cost": 0.000346,
+    "tokens": {
+     "input": 234,
+     "output": 56,
+     "reasoning": 0,
+     "cache": {
+      "read": 1000,
+      "write": 0
+     }
+    }
+   },
+   {
+    "id": "msg_290103663001c1Qq8dCfkGMedm",
+    "time": {
+     "created": 1797713311331
+    },
+    "type": "idle",
+    "outcome": "succeeded"
+   }
+  ]
+ }
+}

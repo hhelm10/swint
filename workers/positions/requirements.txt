@@ -1,0 +1,7 @@
+# Installed with --no-deps: these are all the packages the worker uses.
+numpy==2.2.6
+onnxruntime==1.23.2
+tokenizers==0.23.3
+psycopg==3.2.3
+psycopg-binary==3.2.3
+typing_extensions==4.16.0

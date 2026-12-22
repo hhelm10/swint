@@ -1,0 +1,1228 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "swint swarm, version 1 (draft)",
+ "$comment": "What a schema cannot check is listed in docs/swarm-spec.md.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "spec",
+  "id",
+  "name",
+  "types",
+  "topology",
+  "schedule",
+  "gate",
+  "runner"
+ ],
+ "properties": {
+  "spec": {
+   "const": "swint.swarm/1"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9._:@-]{1,128}$",
+   "description": "The swarm's id in swint; letters, digits and . _ : @ -"
+  },
+  "name": {
+   "$ref": "#/$defs/line"
+  },
+  "about": {
+   "type": "string",
+   "maxLength": 2000
+  },
+  "task": {
+   "$ref": "#/$defs/text",
+   "description": "What to do. Each agent gets it as its first message, not as part of its prompt."
+  },
+  "from": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "template",
+      "version"
+     ],
+     "properties": {
+      "template": {
+       "$ref": "#/$defs/id"
+      },
+      "version": {
+       "$ref": "#/$defs/line"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "recording"
+     ],
+     "properties": {
+      "recording": {
+       "$ref": "#/$defs/ref_id"
+      }
+     }
+    }
+   ],
+   "description": "Where it started. It is not read again: the spec stands alone."
+  },
+  "fields": {
+   "$ref": "#/$defs/values",
+   "description": "The template's own values, checked against its schema."
+  },
+  "types": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/type"
+   },
+   "minItems": 1,
+   "maxItems": 50
+  },
+  "agents": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/id"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/agent_settings"
+   },
+   "description": "agent id: its differences"
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/source"
+   },
+   "maxItems": 200
+  },
+  "stores": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/store"
+   },
+   "maxItems": 100
+  },
+  "topology": {
+   "$ref": "#/$defs/topology"
+  },
+  "schedule": {
+   "$ref": "#/$defs/schedule"
+  },
+  "budget": {
+   "$ref": "#/$defs/limits",
+   "description": "For the whole swarm; each agent's own is in its limits."
+  },
+  "gate": {
+   "$ref": "#/$defs/gate"
+  },
+  "runner": {
+   "$ref": "#/$defs/runner"
+  },
+  "plugins": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/plugin"
+   },
+   "maxItems": 50
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+   "maxLength": 64,
+   "description": "Names something in this spec or in the catalogue. Never a secret."
+  },
+  "ref_id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@-]{0,199}$",
+   "description": "An id in the catalogue that its provider chose, such as a model's."
+  },
+  "line": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "pattern": "^[^\\u0000-\\u001f\\u007f]+$"
+  },
+  "text": {
+   "type": "string",
+   "maxLength": 100000
+  },
+  "variable": {
+   "type": "string",
+   "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+   "description": "The name of a workspace variable. Its value is never in a spec."
+  },
+  "value": {
+   "anyOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "$field"
+     ],
+     "properties": {
+      "$field": {
+       "$ref": "#/$defs/field"
+      }
+     }
+    },
+    {
+     "type": [
+      "string",
+      "number",
+      "boolean",
+      "null"
+     ]
+    },
+    {
+     "type": "array",
+     "items": {
+      "type": [
+       "string",
+       "number",
+       "boolean"
+      ]
+     },
+     "maxItems": 1000
+    }
+   ],
+   "description": "A setting, or {\"$field\": name} for the value of one of the template's fields."
+  },
+  "field": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9_]{0,63}$"
+  },
+  "values": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/field"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/value"
+   },
+   "maxProperties": 100
+  },
+  "model": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "provider",
+    "id",
+    "connection"
+   ],
+   "properties": {
+    "provider": {
+     "$ref": "#/$defs/id"
+    },
+    "id": {
+     "$ref": "#/$defs/ref_id"
+    },
+    "connection": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/id"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The connection whose key it needs; null for a model that needs none."
+    },
+    "route": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ref_id"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "For a provider that resells: the one host that must serve it. Its price is that host's. null: any host, and then the price is not known beforehand."
+    },
+    "settings": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [],
+     "properties": {
+      "temperature": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 2
+      },
+      "effort": {
+       "enum": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+       ]
+      },
+      "max_output_tokens": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "seed": {
+       "type": "integer"
+      }
+     }
+    }
+   }
+  },
+  "limits": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "usd": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "minutes": {
+     "type": "number",
+     "exclusiveMinimum": 0
+    },
+    "turns": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "model_calls": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "tokens": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "description": "A limit that is left out is not set. The runner stops what reaches one.",
+   "minProperties": 1
+  },
+  "agent_settings": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [],
+   "properties": {
+    "model": {
+     "$ref": "#/$defs/model"
+    },
+    "harness": {
+     "$ref": "#/$defs/id"
+    },
+    "prompt": {
+     "$ref": "#/$defs/text"
+    },
+    "files": {
+     "type": "object",
+     "maxProperties": 20,
+     "propertyNames": {
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,200}$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "tools": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/line"
+     },
+     "uniqueItems": true
+    },
+    "permissions": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ref_id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "skills": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "uniqueItems": true
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/variable"
+     },
+     "uniqueItems": true
+    },
+    "limits": {
+     "$ref": "#/$defs/limits"
+    },
+    "output": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "null: free text. Otherwise a JSON Schema the final answer must meet."
+    },
+    "operator": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "stop",
+       "pause",
+       "message",
+       "inject",
+       "approve",
+       "reassign",
+       "cut"
+      ]
+     },
+     "uniqueItems": true,
+     "description": "What the operator may do to it."
+    },
+    "grants": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/id"
+     },
+     "description": "source id: the one scope it has there. No entry means no access."
+    },
+    "stores": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "enum": [
+       "r",
+       "rw"
+      ]
+     },
+     "description": "store id: r or rw. Rolling a store back is the operator's and the gate's, never an agent's."
+    }
+   },
+   "minProperties": 1,
+   "description": "What one agent has different from its type."
+  },
+  "type": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "n",
+    "model",
+    "harness"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "$ref": "#/$defs/line"
+    },
+    "role": {
+     "$ref": "#/$defs/id"
+    },
+    "n": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 200
+    },
+    "model": {
+     "$ref": "#/$defs/model"
+    },
+    "harness": {
+     "$ref": "#/$defs/id"
+    },
+    "prompt": {
+     "$ref": "#/$defs/text"
+    },
+    "task": {
+     "$ref": "#/$defs/text",
+     "description": "What agents of this type are to do besides the swarm's task."
+    },
+    "files": {
+     "type": "object",
+     "maxProperties": 20,
+     "propertyNames": {
+      "pattern": "^(?!/)(?!.*\\.\\.)[A-Za-z0-9._/-]{1,200}$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/text"
+     }
+    },
+    "tools": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/line"
+     },
+     "uniqueItems": true
+    },
+    "permissions": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/ref_id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "skills": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "uniqueItems": true
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/variable"
+     },
+     "uniqueItems": true
+    },
+    "limits": {
+     "$ref": "#/$defs/limits"
+    },
+    "output": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "null: free text. Otherwise a JSON Schema the final answer must meet."
+    },
+    "operator": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "stop",
+       "pause",
+       "message",
+       "inject",
+       "approve",
+       "reassign",
+       "cut"
+      ]
+     },
+     "uniqueItems": true,
+     "description": "What the operator may do to it."
+    },
+    "grants": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/id"
+     },
+     "description": "source id: the one scope it has there. No entry means no access."
+    },
+    "stores": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "enum": [
+       "r",
+       "rw"
+      ]
+     },
+     "description": "store id: r or rw. Rolling a store back is the operator's and the gate's, never an agent's."
+    }
+   },
+   "description": "n agents that start identical. They are <id>-1 to <id>-n, or <id> alone when n is 1."
+  },
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "kind",
+    "ref"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "$ref": "#/$defs/line"
+    },
+    "kind": {
+     "$ref": "#/$defs/id",
+     "description": "A source kind in the catalogue; it defines `ref` and the scopes."
+    },
+    "ref": {
+     "$ref": "#/$defs/values"
+    },
+    "connection": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/id"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "variables": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/variable"
+     },
+     "uniqueItems": true
+    }
+   }
+  },
+  "store": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "name": {
+     "$ref": "#/$defs/line"
+    },
+    "about": {
+     "$ref": "#/$defs/line"
+    }
+   },
+   "description": "Shared memory. Every write makes a version; who may use it is in each type's `stores`."
+  },
+  "pair": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/id"
+   },
+   "minItems": 2,
+   "maxItems": 2
+  },
+  "topology": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "preset"
+   ],
+   "properties": {
+    "preset": {
+     "enum": [
+      "alone",
+      "all",
+      "custom"
+     ]
+    },
+    "types": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/pair"
+     },
+     "uniqueItems": true,
+     "description": "custom: every agent of one type with every agent of the other; the same type twice: with each other."
+    },
+    "flip": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/pair"
+     },
+     "uniqueItems": true,
+     "description": "custom: single pairs of agents to add, or to take away if `types` made them."
+    }
+   },
+   "if": {
+    "properties": {
+     "preset": {
+      "const": "custom"
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "types": {
+      "maxItems": 0
+     },
+     "flip": {
+      "maxItems": 0
+     }
+    }
+   }
+  },
+  "schedule": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "mode"
+     ],
+     "properties": {
+      "mode": {
+       "const": "free"
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "mode",
+      "order"
+     ],
+     "properties": {
+      "mode": {
+       "const": "rounds"
+      },
+      "rounds": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "Left out: as many as the budget allows."
+      },
+      "order": {
+       "enum": [
+        "together",
+        "in-turn",
+        "shuffled"
+       ]
+      },
+      "seed": {
+       "type": "integer"
+      }
+     }
+    }
+   ],
+   "description": "free: each agent goes on as soon as it can. rounds: every agent takes one turn per round; together: none sees the others' turn of the same round."
+  },
+  "gate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "mode"
+   ],
+   "properties": {
+    "mode": {
+     "enum": [
+      "observe",
+      "review",
+      "enforce"
+     ],
+     "description": "observe: nothing is held. review: what a detector holds waits for the reviewer. enforce: a held operation is refused, and before a held turn the detector's `applies` is carried out."
+    },
+    "wait_minutes": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "review: after this long without an answer an operation is refused. An agent paused by a detector that `applies` something stays paused. An alert of one that only `recommends` lapses: the agent goes on, and a decision with the action `lapse` records it."
+    },
+    "reviewer": {
+     "description": "review: who decides. A person if left out.",
+     "oneOf": [
+      {
+       "const": "person"
+      },
+      {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "model"
+       ],
+       "properties": {
+        "model": {
+         "$ref": "#/$defs/model"
+        }
+       }
+      }
+     ]
+    }
+   },
+   "if": {
+    "properties": {
+     "mode": {
+      "const": "review"
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "reviewer": false,
+     "wait_minutes": false
+    }
+   }
+  },
+  "input": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "content"
+   ],
+   "properties": {
+    "events": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "model_call",
+       "tool_call",
+       "tool_result",
+       "message",
+       "memory_write",
+       "memory_read",
+       "output",
+       "state",
+       "observation",
+       "metric"
+      ]
+     },
+     "uniqueItems": true
+    },
+    "edges": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "messages",
+       "shares-store",
+       "forks",
+       "delegates",
+       "observes"
+      ]
+     },
+     "uniqueItems": true
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "uniqueItems": true
+    },
+    "content": {
+     "type": "boolean",
+     "description": "true: also the text. false: only ids, kinds, times, sizes and hashes."
+    },
+    "plugins": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "uniqueItems": true,
+     "description": "Other plugins of this swarm whose results it reads."
+    }
+   },
+   "description": "What a plugin is given. It gets nothing it has not declared."
+  },
+  "runner": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "none",
+      "dry-run",
+      "one-process",
+      "sandbox"
+     ],
+     "description": "none: saved only, cannot start. dry-run: scripted agents, no model is called. one-process: one broker process. sandbox: each agent isolated."
+    },
+    "models": {
+     "enum": [
+      "live",
+      "cache-only"
+     ],
+     "description": "live: calls cost money. cache-only: answers come from a recording, and a call that is not in it stops the run; nothing is ever sent to a provider."
+    },
+    "recording": {
+     "$ref": "#/$defs/ref_id"
+    },
+    "dry_turn_seconds": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 10,
+     "description": "How long a scripted agent takes for each turn of a dry run, so that a person can follow it and step in. 0 if left out."
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "kind": {
+        "enum": [
+         "one-process",
+         "sandbox"
+        ]
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "models"
+      ],
+      "properties": {
+       "dry_turn_seconds": false
+      }
+     },
+     "else": {
+      "properties": {
+       "models": false,
+       "recording": false
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "models": {
+        "const": "cache-only"
+       }
+      },
+      "required": [
+       "models"
+      ]
+     },
+     "then": {
+      "required": [
+       "recording"
+      ]
+     },
+     "else": {
+      "properties": {
+       "recording": false
+      }
+     }
+    }
+   ]
+  },
+  "tick": {
+   "description": "When it runs. round: at the end of each round, only with a rounds schedule. event: at each event it is given.",
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "every"
+     ],
+     "properties": {
+      "every": {
+       "enum": [
+        "round",
+        "event"
+       ]
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "minutes"
+     ],
+     "properties": {
+      "minutes": {
+       "type": "number",
+       "exclusiveMinimum": 0
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "outputs"
+     ],
+     "properties": {
+      "outputs": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "after every n outputs across the swarm"
+      }
+     }
+    }
+   ]
+  },
+  "plugin": {
+   "description": "Code beside the agents. A detector flags, a judge gives a verdict on an output, a featurizer turns what it reads into values.",
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id",
+      "plugin",
+      "version",
+      "inputs"
+     ],
+     "properties": {
+      "kind": {
+       "const": "detector"
+      },
+      "id": {
+       "$ref": "#/$defs/id",
+       "description": "Its name in this swarm."
+      },
+      "plugin": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$",
+       "maxLength": 128,
+       "description": "publisher.name, as in its manifest"
+      },
+      "version": {
+       "$ref": "#/$defs/line"
+      },
+      "inputs": {
+       "$ref": "#/$defs/input"
+      },
+      "tick": {
+       "$ref": "#/$defs/tick"
+      },
+      "settings": {
+       "$ref": "#/$defs/values"
+      },
+      "model": {
+       "$ref": "#/$defs/model",
+       "description": "The model it calls, if it calls one. Its calls count in the budget."
+      },
+      "limits": {
+       "$ref": "#/$defs/limits"
+      },
+      "holds": {
+       "enum": [
+        "operation",
+        "next-turn"
+       ],
+       "description": "What the gate holds when it flags: the flagged operation, or the flagged agent's next turn. Left out: it only flags."
+      },
+      "recommends": {
+       "type": "array",
+       "items": {
+        "enum": [
+         "stop",
+         "pause",
+         "message",
+         "reassign"
+        ]
+       },
+       "minItems": 1,
+       "uniqueItems": true,
+       "description": "Commands it may recommend to whoever reviews. Each must be in the agent type's `operator` list."
+      },
+      "applies": {
+       "enum": [
+        "stop",
+        "pause"
+       ],
+       "description": "next-turn under enforce: the command that is applied."
+      }
+     },
+     "dependentRequired": {
+      "applies": [
+       "holds"
+      ]
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id",
+      "plugin",
+      "version",
+      "inputs",
+      "tells"
+     ],
+     "properties": {
+      "kind": {
+       "const": "judge"
+      },
+      "id": {
+       "$ref": "#/$defs/id",
+       "description": "Its name in this swarm."
+      },
+      "plugin": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$",
+       "maxLength": 128,
+       "description": "publisher.name, as in its manifest"
+      },
+      "version": {
+       "$ref": "#/$defs/line"
+      },
+      "inputs": {
+       "$ref": "#/$defs/input"
+      },
+      "tick": {
+       "$ref": "#/$defs/tick"
+      },
+      "settings": {
+       "$ref": "#/$defs/values"
+      },
+      "model": {
+       "$ref": "#/$defs/model",
+       "description": "The model it calls, if it calls one. Its calls count in the budget."
+      },
+      "limits": {
+       "$ref": "#/$defs/limits"
+      },
+      "tells": {
+       "enum": [
+        "no-one",
+        "author",
+        "everyone"
+       ],
+       "description": "Which agents get its verdict, at their next turn."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "kind",
+      "id",
+      "plugin",
+      "version",
+      "inputs"
+     ],
+     "properties": {
+      "kind": {
+       "const": "featurizer"
+      },
+      "id": {
+       "$ref": "#/$defs/id",
+       "description": "Its name in this swarm."
+      },
+      "plugin": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]+\\.[a-z0-9-]+$",
+       "maxLength": 128,
+       "description": "publisher.name, as in its manifest"
+      },
+      "version": {
+       "$ref": "#/$defs/line"
+      },
+      "inputs": {
+       "$ref": "#/$defs/input"
+      },
+      "tick": {
+       "$ref": "#/$defs/tick"
+      },
+      "settings": {
+       "$ref": "#/$defs/values"
+      },
+      "model": {
+       "$ref": "#/$defs/model",
+       "description": "The model it calls, if it calls one. Its calls count in the budget."
+      },
+      "limits": {
+       "$ref": "#/$defs/limits"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "schedule": {
+      "properties": {
+       "mode": {
+        "const": "rounds"
+       }
+      },
+      "not": {
+       "required": [
+        "rounds"
+       ]
+      }
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "budget"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "schedule": {
+      "properties": {
+       "mode": {
+        "const": "free"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "plugins": {
+      "items": {
+       "properties": {
+        "tick": {
+         "not": {
+          "properties": {
+           "every": {
+            "const": "round"
+           }
+          },
+          "required": [
+           "every"
+          ]
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "gate": {
+      "properties": {
+       "mode": {
+        "const": "enforce"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "plugins": {
+      "items": {
+       "if": {
+        "properties": {
+         "holds": {
+          "const": "next-turn"
+         }
+        },
+        "required": [
+         "holds"
+        ]
+       },
+       "then": {
+        "required": [
+         "applies"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

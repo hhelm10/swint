@@ -1,0 +1,4 @@
+# How the Python in this repository is laid out. `docs/development.md` says how to run it.
+required-version = "==0.17.8"
+line-length = 120
+target-version = "py39"

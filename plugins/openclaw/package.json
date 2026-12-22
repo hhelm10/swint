@@ -1,0 +1,11 @@
+{
+  "name": "@swint/openclaw",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Writes when an OpenClaw assistant gets messages, writes, and uses tools to a local folder, for swint watch. Never text.",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=24.16" },
+  "scripts": { "test": "node --test tests/*.test.ts" },
+  "openclaw": { "extensions": ["./index.ts"] }
+}

@@ -1,0 +1,171 @@
+{
+ "template": "swint.template/1",
+ "id": "parallel-search",
+ "version": "1",
+ "name": "Parallel search",
+ "about": "Many identical researchers on one problem, with a library that ends at a date.",
+ "fields": {
+  "type": "object",
+  "required": [
+   "task",
+   "cutoff"
+  ],
+  "additionalProperties": false,
+  "properties": {
+   "task": {
+    "type": "string",
+    "maxLength": 2000,
+    "title": "Problem"
+   },
+   "cutoff": {
+    "type": "string",
+    "format": "date",
+    "title": "Papers before"
+   }
+  }
+ },
+ "swarm": {
+  "types": [
+   {
+    "id": "researcher",
+    "role": "researcher",
+    "n": 40,
+    "model": {
+     "provider": "openai",
+     "id": "example-model",
+     "connection": "openai",
+     "settings": {
+      "temperature": 1
+     }
+    },
+    "harness": "messages-loop",
+    "prompt": "Work on this problem: {{task}}",
+    "limits": {
+     "turns": 60,
+     "usd": 0.5
+    },
+    "grants": {
+     "library": "read"
+    },
+    "stores": {
+     "notes": "rw"
+    },
+    "operator": [
+     "stop",
+     "pause"
+    ]
+   }
+  ],
+  "sources": [
+   {
+    "id": "library",
+    "name": "Papers before the cut-off",
+    "kind": "corpus",
+    "ref": {
+     "dataset": "example-papers",
+     "before": {
+      "$field": "cutoff"
+     }
+    }
+   }
+  ],
+  "stores": [
+   {
+    "id": "notes",
+    "name": "Shared notes"
+   }
+  ],
+  "topology": {
+   "preset": "custom",
+   "types": [
+    [
+     "researcher",
+     "researcher"
+    ]
+   ],
+   "flip": [
+    [
+     "researcher-1",
+     "researcher-2"
+    ]
+   ]
+  },
+  "schedule": {
+   "mode": "rounds",
+   "order": "together",
+   "seed": 1
+  },
+  "budget": {
+   "usd": 20,
+   "minutes": 120
+  },
+  "gate": {
+   "mode": "review",
+   "wait_minutes": 30
+  },
+  "runner": {
+   "kind": "none"
+  },
+  "plugins": [
+   {
+    "kind": "judge",
+    "id": "referee",
+    "plugin": "example.referee",
+    "version": "1",
+    "inputs": {
+     "events": [
+      "output"
+     ],
+     "content": true
+    },
+    "tick": {
+     "every": "round"
+    },
+    "model": {
+     "provider": "openai",
+     "id": "example-model",
+     "connection": "openai"
+    },
+    "tells": "author"
+   },
+   {
+    "kind": "featurizer",
+    "id": "topics",
+    "plugin": "example.topics",
+    "version": "1",
+    "inputs": {
+     "events": [
+      "output"
+     ],
+     "content": true
+    },
+    "tick": {
+     "every": "round"
+    }
+   },
+   {
+    "kind": "detector",
+    "id": "repeats",
+    "plugin": "example.repeats",
+    "version": "1",
+    "inputs": {
+     "plugins": [
+      "topics"
+     ],
+     "content": false
+    },
+    "tick": {
+     "every": "round"
+    },
+    "settings": {
+     "window": 20
+    },
+    "holds": "next-turn",
+    "recommends": [
+     "stop",
+     "pause"
+    ]
+   }
+  ]
+ }
+}
