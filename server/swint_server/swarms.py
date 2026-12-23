@@ -202,21 +202,39 @@ def rename(m: Rename, project: Optional[str] = None, ctx: Ctx = Depends(need("op
 
 @router.get("/v1/swarms")
 def swarms(project: Optional[str] = None, ctx: Ctx = Depends(need("read"))):
-    """Every swarm with at least one run, the most recently active first."""
+    """Every swarm with at least one run, the most recently active first, at most 500. `counts` is over all of them,
+    and the sessions in no swarm: how many go on (`reads.OPEN`) and how many do not. Monitors count in neither `runs`,
+    `active`, `asset` nor `counts`, so a swarm of monitors only is listed with no runs and counted nowhere."""
     pid = project_of(ctx, project)
+    each = f"""select s.id, s.name, s.code, count(*) filter (where not {reads.MONITOR}) as runs,
+                      max(coalesce(r.last_event_at, r.started_at)) as last_event_at,
+                      count(*) filter (where {reads.HEALTH} = 'disconnected') as disconnected,
+                      count(*) filter (where {reads.OPEN} and not {reads.MONITOR}) as active,
+                      coalesce((array_agg({reads.ASSET} order by coalesce(r.last_event_at, r.started_at) desc, r.id)
+                                filter (where not {reads.MONITOR}))[1], false) as asset
+               from swarms s join runs r on r.project_id = s.project_id and r.swarm = s.id
+               where s.project_id = %s group by s.id, s.name, s.code"""
     with db.tenant(ctx.org_id) as c:
-        rows = c.execute(
-            f"""select s.id, s.name, s.code, count(*) filter (where not {reads.MONITOR}) as runs,
-                             max(coalesce(r.last_event_at, r.started_at)) as last_event_at,
-                                    count(*) filter (where {reads.HEALTH} = 'disconnected') as disconnected,
-                                    coalesce((array_agg({reads.ASSET}
-                                        order by coalesce(r.last_event_at, r.started_at) desc,
-                                        r.id) filter (where not {reads.MONITOR}))[1], false) as asset
-                             from swarms s join runs r on r.project_id = s.project_id and r.swarm = s.id
-                             where s.project_id = %s group by s.id, s.name, s.code order by 5 desc, s.id limit 500""",
-            (pid,),
-        ).fetchall()
-    return {"swarms": rows}
+        rows = c.execute(f"{each} order by 5 desc, s.id limit 500", (pid,)).fetchall()
+        n = c.execute(
+            f"""with w as ({each})
+                select count(*) filter (where not w.asset and w.active > 0) as swarms_active,
+                       count(*) filter (where not w.asset and w.active = 0) as swarms_inactive,
+                       count(*) filter (where w.asset and w.active > 0) as assets_active,
+                       count(*) filter (where w.asset and w.active = 0) as assets_inactive,
+                       (select count(*) from runs r where r.project_id = %s and r.swarm is null
+                          and not {reads.ASSET} and not {reads.MONITOR}) as loose,
+                       (select count(*) from runs r where r.project_id = %s and r.swarm is null
+                          and not {reads.ASSET} and not {reads.MONITOR} and {reads.OPEN}) as loose_active
+                from w where w.runs > 0""",
+            (pid, pid, pid),
+        ).fetchone()
+    counts = {
+        "swarms": {"active": n["swarms_active"], "inactive": n["swarms_inactive"]},
+        "assets": {"active": n["assets_active"], "inactive": n["assets_inactive"]},
+        "loose": {"sessions": n["loose"], "active": n["loose_active"]},
+    }
+    return {"swarms": rows, "counts": counts}
 
 
 @router.get("/v1/swarm")

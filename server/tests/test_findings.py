@@ -125,8 +125,17 @@ def test_alerts_with_their_decisions_verdicts_and_actions(env):
     look(c, k, "lab", 404, "a")  # another organization's swarm
     look(c, k, "none", 404)
     assert c.get("/v1/swarm/findings", params={"id": "lab"}, headers=H(k["b"]["ingest"])).status_code == 403
+    # open: received in the last 7 days, for somebody to look at, and not decided; an unknown severity counts
+    assert [(x["about"], x["open"], x["in_window"], x["dismissed"]) for x in v["alerts"]] == [
+        ("somebody else", True, True, False),
+        ("r-2", True, True, False),
+        ("r-1", False, True, False),
+    ]
+    assert len({x["group"] for x in v["alerts"]}) == 3
     put(c, k, "quiet-run", swarm="quiet")
-    assert look(c, k, "quiet") == {
+    quiet = look(c, k, "quiet")
+    assert quiet.pop("as_of") > quiet.pop("since")
+    assert quiet == {
         "alerts": [],
         "actions": [],
         "verdicts": [],

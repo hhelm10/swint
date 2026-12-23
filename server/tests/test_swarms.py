@@ -368,8 +368,15 @@ def test_a_monitor_beside_an_asset(env):  # noqa: F811
     put(c, k, "town-judge", [(60, "message", "judge", {"text": "hi"})], swarm="town", config={"kind": "monitor"})
     put(c, k, "lone-judge", [(60, "message", "judge", {"text": "hi"})], swarm="lone", config={"kind": "monitor"})
     get = lambda path: c.get(path, headers=H(k["b"]["read"])).json()  # noqa: E731
-    L = {s["id"]: (s["asset"], s["runs"]) for s in get("/v1/swarms")["swarms"]}
-    assert L["town"] == (True, 1) and L["lone"] == (False, 0)
+    put(c, k, "mixed-1", [(0, "message", "a", {"text": "hi"})], swarm="mixed")
+    put(c, k, "mixed-judge", [(60, "message", "judge", {"text": "hi"})], swarm="mixed", config={"kind": "monitor"})
+    got = get("/v1/swarms")
+    L = {s["id"]: (s["asset"], s["runs"]) for s in got["swarms"]}
+    assert L["town"] == (True, 1) and L["lone"] == (False, 0) and L["mixed"] == (False, 1)
+    # a swarm of monitors only is listed, and counted nowhere; one beside a run counts once
+    n, real = got["counts"], [s for s in got["swarms"] if s["runs"] > 0]
+    assert sum(n["swarms"].values()) == sum(not s["asset"] for s in real)
+    assert sum(n["assets"].values()) == sum(s["asset"] for s in real)
     v = view(c, k, "town")
     assert (
         v["swarm"]["asset"] is True

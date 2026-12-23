@@ -64,13 +64,58 @@ Monitors, judges and reviewers inside a run report what they found as ordinary e
 
 | Event | Fields read |
 |---|---|
-| `annotation` with `type: "alert"` | `about` (an agent id), `plugins`, `evidence`, `round`, `severity` (`info`, `watch`, `warning` or `alarm`), `dead` (ids of what it refers to) |
+| `annotation` with `type: "alert"` | `about` (an agent id), `plugins`, `summary`, `evidence`, `round`, `severity` (`info`, `watch`, `warning` or `alarm`), `dead` (ids of what it refers to), and `detector` with `rule` (stable names of what raised it, for its group) |
 | `annotation` with `type: "decision"` | `action`, `reason`. Its `parent_id` is the id of the alert. If there are several, the last one counts. `lapse` means that nobody decided in time and the run went on |
 | `annotation` with `type: "verdict"` | `about`, `verdict`, `issue`, `advice`, `label` |
 | `action_receipt` | `op`, `target` (an agent id), `by`, `reason`, `enforcement`. Its `parent_id` is the id of the decision it carries out |
 
 The answer has the latest 200 alerts and actions, the latest verdict on each agent with how often each verdict was given, and totals over all of them. An alert without a
 decision counts as `waiting`. An action that names its decision comes with the `alert_seq` of the alert behind it. For any other action that is empty: swint does not guess. Any key that can report a run's events can report these, so they show what the run says about itself.
+
+## Alert groups and dismissals
+`GET /v1/alerts/open` puts the alerts of a project in groups and says which are open for the person who asks. Every page of the
+console counts open alerts from it, so they agree. It needs the `read` scope.
+
+- **A group** is one run, one agent (`about`) and one cause. The cause is the alert's `detector` with its `rule`, if the sender
+  gives both as text; else its `plugins`, unique and sorted; else the first 60 characters of its `summary` (or `evidence`),
+  lowercased, with dates, clock times and durations taken out. So "silent for 14 minutes" and "silent for 15 minutes" are one
+  group, and "3 agents stuck" and "4 agents stuck" are two. A group's id (`g` and 20 hex digits) is made by swint; treat it as
+  opaque.
+- **The window** is the 7 days before `as_of`, by when swint received each alert (`received_at`), so one that arrives late
+  still counts. Older alerts are listed by `/v1/swarm/findings` with `in_window: false`, and are never open.
+- **An alert is open** when it is in the window, its severity is `warning`, `alarm`, or missing or unknown (shown as a warning),
+  no decision names it, and its `seq` is above the person's dismissal of its group. `info` and `watch` alerts are never open.
+- **`waiting`** counts the alerts that no decision names, of any severity, and **`pending`** those of them that are for
+  somebody to look at: what waits for a decision. A dismissal changes neither.
+- **Each group** has a `state`: `open` (it has open alerts), `dismissed` (alerts still wait, but the person dismissed them),
+  `decided` (every alert for somebody to look at is decided) or `info` (only `info` and `watch` alerts).
+
+`?swarm=` and `?run=` choose the alerts. `totals`, `swarms` and `runs` count all chosen groups: `open_groups`, `open_events`,
+`alarm_groups` (open groups with an open alarm), `waiting`, `pending`, `dismissed_groups`, `decided_groups` and `info_groups`. Then
+`state` (`open`, `dismissed`, `decided`, `info` or `all`), `cursor` and `limit` (at most 200) choose which groups are listed,
+and `next` is the cursor of the next page. Open groups come first, by their highest open severity and then their latest open
+alert; then the others, newest first. Each group has its `latest` alert and, while open, its `latest_open`: seq, times,
+severity and text of each. Show `latest_open` for an open group, so a newer `info` alert does not hide an alarm.
+
+swint looks at no more than the newest 20,000 alerts of the chosen window. `incomplete: true` says there were more; then
+every count is of those 20,000 only, and a narrower `?swarm=` or `?run=` may count more of its own.
+
+A person dismisses a group for themselves with the key of their own session:
+
+    POST /v1/alerts/dismiss      {"run_id": "cc-...", "seq": 130}          200 {"group": "g...", "through_seq": 130}
+    POST /v1/alerts/undismiss    {"run_id": "cc-...", "group": "g...", "through_seq": 130}   200 {"undone": true}
+
+`seq` is the newest alert of the group that they saw; only a later alert that is open, as above, opens the group again.
+The stored `through_seq` never goes back. Undo works only while the dismissal still stands at `through_seq`, so a page
+that is behind cannot undo a newer one (409). A dismissal changes nothing that others see, no decision and no event, and
+goes with its run. Any other key reads every alert as not dismissed, and gets 403 here. Dismissing an alert that isn't
+there, or is in another workspace or project, is 404. Undo with no dismissal to undo is 200 `{"undone": false}`.
+
+`/v1/swarm/findings` gives each alert its `group`, `open`, `dismissed` and `in_window`; `/v1/recent` gives each alert its
+`group`. `/v1/swarms` gives each swarm `active`, its sessions that go on (running, and live or idle by its heartbeats, or
+without heartbeats an event in the last 5 minutes), and `counts` over all swarms, whatever the page: active and inactive
+swarms and assets, and the sessions in no swarm. Monitors count in neither `runs`, `active` nor `counts`: a swarm with only
+monitors is listed with no runs, and counted nowhere.
 
 ## Swarms that work in rounds
 `GET /v1/swarm/activity?id=ID&points=120` is one timeline over all runs of a swarm, also of one without rounds. `steps` has a row for each agent in each step of `step_seconds` in which it did something: step, agent (an index into `agents`, or null), events, tool calls, failed calls, tokens written, tokens read with the cache, cost in dollars, model calls (calls without any tokens were sent without numbers). `messages` has the number of messages between agents in each step, also those that only the calls of a watched session show. `links` has the messages a broker reported: step, from, to, number, and how many of them a person sent in the name of the first agent. A swarm with many agents gets longer steps. Beyond 500 agents or 20,000 rows the quietest agents are added up under null, and `folded` says how many. `range=hour`, `day` or `week` gives only that long back from the swarm's last event, in shorter steps, and `auto` gives a day where steps of the whole history would be longer than 5 minutes; `range` in the answer says which it is, and `begun` when the swarm's first event was. What came before the range is in `before`: one sum for each agent, for each channel and of the messages between agents, with the columns of `steps` and `links`. Sums up to a moment start from there.

@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from . import (
+    alerts,
     commands,
     connect,
     connections,
@@ -42,6 +43,7 @@ app.include_router(reads.router)
 app.include_router(stream.router)
 app.include_router(swarms.router)
 app.include_router(findings.router)
+app.include_router(alerts.router)
 app.include_router(recent.router)
 app.include_router(rounds.router)
 app.include_router(runners.router)

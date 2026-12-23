@@ -24,6 +24,7 @@ from swint_server import admin, db, deletion
 # Every table, and why it is safe. A new one has to be added here, after thinking about what it keeps of a run.
 EMPTIED = {
     "agent_messages",
+    "alert_dismissals",
     "agents",
     "commands",
     "connections",

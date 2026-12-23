@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends, Query
 from . import db
 from .auth import Ctx, need, project_of
 from .body import Shallow
-from .findings import SEVERITIES, text
+from .findings import GROUP, SEVERITIES, text
 from .network import NOISE
 from .reads import ASSET, MONITOR
 from .rounds import NUMBER
@@ -69,7 +69,7 @@ def recent(
         alert = "and e.payload->>'type' = 'alert'"
         alerts = each(
             f"{text('severity', 20)} as severity, {text('about', 200)} as about, "
-            f"coalesce(nullif({text('summary', SHORT)}, ''), {text('evidence', SHORT)}) as text",
+            f"coalesce(nullif({text('summary', SHORT)}, ''), {text('evidence', SHORT)}) as text, {GROUP} as g",
             "annotation",
             alert,
         )
@@ -144,6 +144,7 @@ def recent(
             "severity": r["severity"] if r["severity"] in SEVERITIES else None,
             "about": call(r, r["about"]),
             "text": r["text"],
+            "group": r["g"],
         }
         for r in alerts
     ]

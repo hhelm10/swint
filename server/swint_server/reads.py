@@ -52,6 +52,10 @@ ASSET = "coalesce(r.config->>'kind' = 'asset', false)"
 # What swint itself, or another watcher, says about a swarm or an asset, in a run of its own beside theirs. It decides
 # nothing about what they are.
 MONITOR = "coalesce(r.config->>'kind' = 'monitor', false)"
+# A session that still goes on, as the console has it: running, and live or idle by its heartbeats; without heartbeats,
+# an event in the last 5 minutes
+OPEN = f"""(r.status = 'running' and (({HEALTH}) in ('live', 'idle') or (r.last_heartbeat_at is null
+             and coalesce(r.last_event_at, r.started_at) >= now() - interval '5 minutes')))"""
 
 
 def number(key):

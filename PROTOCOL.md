@@ -400,6 +400,15 @@ run is written to the audit log as `delete-run`, with who did it. A batch of the
 running. Any other batch is answered as for a run that automatic deletion took (410), so a new watch that the person starts sends
 the session again from its beginning.
 
+Alerts come in groups, and a person can dismiss a group for themselves, again only with the key of their own session. A later
+alert of the group opens it again, and nobody else's view, no decision and no event changes:
+
+    POST /v1/alerts/dismiss            session, {"run_id": "cc-...", "seq": 130}
+    POST /v1/alerts/undismiss          session, {"run_id": "cc-...", "group": "g...", "through_seq": 130}
+    GET  /v1/alerts/open               read, the groups of the last 7 days and which are open
+
+What a group is, what counts as open, and the answers, are in [docs/swarms.md](docs/swarms.md#alert-groups-and-dismissals).
+
 ### 3.8b The swarms a machine can join
     GET /v1/swarms/mine                ingest
 

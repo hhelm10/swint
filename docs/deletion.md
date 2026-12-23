@@ -19,7 +19,7 @@ The view `run_ages` says for each run from when on it may be deleted. The rule s
 
 ## What goes
 Events (and with them findings, positions and receipts), agents, edges, commands to the run, its connections with their messages, model
-calls of a gateway, the launch with its key, a design that no other launch uses, and a swarm whose last run is gone.
+calls of a gateway, the launch with its key, a design that no other launch uses, people's dismissals of its alerts, and a swarm whose last run is gone.
 
 - With a connection, its messages go for the other session too. What its agent read is in its own transcript and stays.
 - What a deleted run cost is no longer in any chart or total.
